@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>小姐牌游戏</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 登录页面 -->
+    <div id="loginPage" class="page active">
+        <div class="container">
+            <h1>🎴 小姐牌游戏</h1>
+            <div class="form-group">
+                <input type="text" id="usernameInput" placeholder="请输入您的用户名" maxlength="20">
+            </div>
+            <div class="button-group">
+                <button id="createRoomBtn" class="btn btn-primary">创建房间</button>
+                <button id="joinRoomBtn" class="btn btn-secondary">加入房间</button>
+            </div>
+            <div id="roomCodeInput" class="form-group" style="display: none;">
+                <input type="text" id="roomCodeInputField" placeholder="请输入4位房间码" maxlength="4" pattern="[0-9]{4}">
+                <button id="confirmJoinBtn" class="btn btn-primary">确认加入</button>
+            </div>
+            <div id="errorMessage" class="error-message"></div>
+        </div>
+    </div>
+
+    <!-- 游戏房间页面 -->
+    <div id="gamePage" class="page">
+        <div class="game-container">
+            <!-- 房间信息栏 -->
+            <div class="room-header">
+                <div class="room-info">
+                    <span class="room-code">房间码: <strong id="displayRoomCode">----</strong></span>
+                    <span id="hostBadge" class="badge badge-host" style="display: none;">房主</span>
+                </div>
+                <div class="admin-section">
+                    <button id="adminLoginBtn" class="btn btn-small">管理员登录</button>
+                    <div id="adminPanel" style="display: none;">
+                        <span class="admin-badge">管理员</span>
+                        <button id="adminLogoutBtn" class="btn btn-small">退出</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 剩余牌侧边栏（可折叠） -->
+            <div id="deckSidebar" class="deck-sidebar collapsed">
+                <button id="deckSidebarToggle" class="deck-sidebar-toggle">牌堆</button>
+                <div class="deck-sidebar-content">
+                    <h4>剩余牌统计</h4>
+                    <div id="deckStatsList" class="deck-stats-list"></div>
+                </div>
+            </div>
+
+            <!-- 玩家列表 -->
+            <div class="players-section">
+                <h3>玩家列表 (<span id="playerCount">0</span>)</h3>
+                <div id="playersList" class="players-list"></div>
+            </div>
+
+            <!-- 房主控制面板 -->
+            <div id="hostPanel" class="host-panel" style="display: none;">
+                <div class="control-group">
+                    <label>使用牌数：</label>
+                    <select id="numDecksSelect">
+                        <option value="1">1副牌</option>
+                        <option value="2">2副牌</option>
+                        <option value="3">3副牌</option>
+                    </select>
+                </div>
+                <button id="startGameBtn" class="btn btn-primary">开始发牌</button>
+                <button id="transferHostBtn" class="btn btn-secondary btn-small">转让房主</button>
+            </div>
+
+            <!-- 准备按钮 -->
+            <div id="readySection" class="ready-section">
+                <button id="readyBtn" class="btn btn-ready">准备</button>
+            </div>
+
+            <!-- 管理员控制面板 -->
+            <div id="adminControlPanel" class="admin-control-panel" style="display: none;">
+                <h4>管理员控制</h4>
+                <div class="card-selector">
+                    <label>指定下一张牌：</label>
+                    <select id="adminCardSelect">
+                        <option value="">系统随机</option>
+                    </select>
+                    <button id="setCardBtn" class="btn btn-small">设置</button>
+                </div>
+            </div>
+
+            <!-- 游戏区域 -->
+            <div id="gameArea" class="game-area" style="display: none;">
+                <!-- 当前发牌显示 -->
+                <div id="currentCardDisplay" class="current-card-display"></div>
+                
+                <!-- 我的牌 -->
+                <div class="my-cards-section">
+                    <h3>我的牌</h3>
+                    <div id="myCards" class="cards-container"></div>
+                </div>
+
+                <!-- 发牌按钮（仅房主可见） -->
+                <div id="dealCardSection" class="deal-section" style="display: none;">
+                    <button id="dealCardBtn" class="btn btn-primary btn-large">发牌给 <span id="nextPlayerName">--</span></button>
+                </div>
+            </div>
+
+            <!-- 使用牌动画遮罩 -->
+            <div id="cardUseOverlay" class="card-use-overlay">
+                <div class="card-use-content">
+                    <div id="cardUsePlayer" class="card-use-player"></div>
+                    <div id="cardUseCard" class="card-use-card"></div>
+                    <div id="cardUseAction" class="card-use-action"></div>
+                </div>
+            </div>
+
+            <!-- 消息日志 -->
+            <div class="message-log">
+                <h4>游戏日志</h4>
+                <div id="messageList" class="message-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 管理员登录弹窗 -->
+    <div id="adminModal" class="modal">
+        <div class="modal-content">
+            <h3>管理员登录</h3>
+            <input type="password" id="adminPassword" placeholder="请输入管理员密码">
+            <div class="modal-buttons">
+                <button id="confirmAdminBtn" class="btn btn-primary">确认</button>
+                <button id="cancelAdminBtn" class="btn btn-secondary">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
+
