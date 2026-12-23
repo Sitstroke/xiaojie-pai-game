@@ -1,0 +1,76 @@
+:root {
+    color-scheme: dark;
+
+    /* 深夜牌桌：深墨绿毡面、象牙白牌面、暖金与酒红点缀 */
+    --color-bg: #081713;
+    --color-bg-deep: #050f0c;
+    --color-felt: #123327;
+    --color-felt-light: #1b4a39;
+    --color-surface: #10261f;
+    --color-surface-strong: #153229;
+    --color-surface-raised: #1c3b30;
+
+    --color-line: rgba(236, 216, 176, 0.16);
+    --color-line-strong: rgba(236, 216, 176, 0.34);
+
+    --color-text: #f5ecd9;
+    --color-text-soft: #d9d0bd;
+    --color-muted: #a4b6aa;
+
+    --color-gold: #e5c07b;
+    --color-gold-strong: #f3d79a;
+    --color-gold-ink: #211a0b;
+    --color-wine: #9d3434;
+    --color-wine-soft: #e08a7b;
+
+    --color-success: #86d5a5;
+    --color-warning: #f0c470;
+    --color-danger: #ffa69a;
+
+    --color-card: #fbf6ea;
+    --color-card-edge: #d8ceb8;
+    --color-card-red: #ad2e31;
+    --color-card-black: #1f2421;
+
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+        "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei", system-ui, sans-serif;
+    --font-display: "Iowan Old Style", "Palatino Linotype", "Songti SC", "STSong",
+        "Noto Serif CJK SC", "SimSun", serif;
+
+    --text-xs: 12px;
+    --text-sm: 13px;
+    --text-base: 15px;
+    --text-md: 17px;
+    --text-lg: 20px;
+    --text-xl: 28px;
+    --text-2xl: 40px;
+    --text-3xl: 56px;
+
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+    --space-7: 48px;
+
+    --radius-sm: 10px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+    --radius-xl: 28px;
+    --radius-pill: 999px;
+
+    --shadow-card: 0 28px 60px rgba(0, 0, 0, 0.34);
+    --shadow-panel: 0 12px 28px rgba(0, 0, 0, 0.2);
+    --shadow-card-face: 0 8px 18px rgba(0, 0, 0, 0.28);
+
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --dur-fast: 150ms;
+    --dur-base: 200ms;
+    --dur-slow: 280ms;
+
+    --page-max: 1160px;
+    --sidebar-width: 236px;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+}

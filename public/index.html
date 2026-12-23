@@ -2,142 +2,205 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>小姐牌游戏</title>
-    <link rel="stylesheet" href="style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#081713">
+    <meta name="description" content="小姐牌：多人聚会纸牌游戏，输入房间码即可和桌上的朋友开局。">
+    <title>小姐牌 · 聚会纸牌</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23fbf6ea'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='Georgia,serif' font-size='40' fill='%231f2421'%3E2%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="/styles/tokens.css">
+    <link rel="stylesheet" href="/styles/base.css">
+    <link rel="stylesheet" href="/styles/layout.css">
+    <link rel="stylesheet" href="/styles/components.css">
+    <link rel="stylesheet" href="/styles/cards.css">
+    <link rel="stylesheet" href="/styles/motion.css">
 </head>
 <body>
     <!-- 登录页面 -->
-    <div id="loginPage" class="page active">
-        <div class="container">
-            <h1>🎴 小姐牌游戏</h1>
-            <div class="form-group">
-                <input type="text" id="usernameInput" placeholder="请输入您的用户名" maxlength="20">
-            </div>
-            <div class="button-group">
-                <button id="createRoomBtn" class="btn btn-primary">创建房间</button>
-                <button id="joinRoomBtn" class="btn btn-secondary">加入房间</button>
-            </div>
-            <div id="roomCodeInput" class="form-group" style="display: none;">
-                <input type="text" id="roomCodeInputField" placeholder="请输入4位房间码" maxlength="4" pattern="[0-9]{4}">
-                <button id="confirmJoinBtn" class="btn btn-primary">确认加入</button>
-            </div>
-            <div id="errorMessage" class="error-message"></div>
+    <main id="loginPage" class="page login-page active">
+        <div class="login-layout">
+            <header class="brand">
+                <div class="brand-mark" aria-hidden="true">
+                    <span class="brand-card brand-card-back"></span>
+                    <span class="brand-card brand-card-front">
+                        <span class="brand-card-rank">2</span>
+                        <span class="brand-card-suit">♠</span>
+                    </span>
+                </div>
+                <p class="brand-kicker">多人聚会纸牌</p>
+                <h1>小姐牌</h1>
+                <p class="brand-desc">凑齐一桌人，房主发牌，抽到什么就按什么来。</p>
+                <ul class="rule-strip" aria-label="牌面速览">
+                    <li><b>2</b><span>陪酒员</span></li>
+                    <li><b>A</b><span>命令牌</span></li>
+                    <li><b>K</b><span>国王牌</span></li>
+                </ul>
+            </header>
+
+            <section class="panel login-panel" aria-label="进入牌局">
+                <div class="field">
+                    <label for="usernameInput">你的名字</label>
+                    <input type="text" id="usernameInput" placeholder="请输入您的用户名" maxlength="20" autocomplete="nickname" enterkeyhint="go">
+                </div>
+                <div class="button-group">
+                    <button id="createRoomBtn" class="btn btn-primary" type="button">创建房间</button>
+                    <button id="joinRoomBtn" class="btn btn-secondary" type="button">加入房间</button>
+                </div>
+                <div id="roomCodeInput" class="field join-field" style="display: none;">
+                    <label for="roomCodeInputField">房间码</label>
+                    <div class="join-row">
+                        <input type="text" id="roomCodeInputField" placeholder="请输入4位房间码" maxlength="4" pattern="[0-9]{4}" inputmode="numeric" autocomplete="one-time-code">
+                        <button id="confirmJoinBtn" class="btn btn-primary" type="button">确认加入</button>
+                    </div>
+                </div>
+                <p class="login-hint">房间码由房主创建后获得。</p>
+            </section>
         </div>
-    </div>
+    </main>
 
     <!-- 游戏房间页面 -->
-    <div id="gamePage" class="page">
-        <div class="game-container">
-            <!-- 房间信息栏 -->
-            <div class="room-header">
-                <div class="room-info">
-                    <span class="room-code">房间码: <strong id="displayRoomCode">----</strong></span>
+    <main id="gamePage" class="page game-page">
+        <div class="table-shell">
+            <header class="topbar">
+                <div class="room-identity">
+                    <span class="room-label">房间码</span>
+                    <strong id="displayRoomCode" class="room-code" aria-live="polite">----</strong>
                     <span id="hostBadge" class="badge badge-host" style="display: none;">房主</span>
                 </div>
                 <div class="admin-section">
-                    <button id="adminLoginBtn" class="btn btn-small">管理员登录</button>
-                    <div id="adminPanel" style="display: none;">
+                    <button id="adminLoginBtn" class="btn btn-quiet btn-small" type="button">管理员登录</button>
+                    <div id="adminPanel" class="admin-session" style="display: none;">
                         <span class="admin-badge">管理员</span>
-                        <button id="adminLogoutBtn" class="btn btn-small">退出</button>
+                        <button id="adminLogoutBtn" class="btn btn-quiet btn-small" type="button">退出</button>
                     </div>
                 </div>
-            </div>
+            </header>
 
-            <!-- 剩余牌侧边栏（可折叠） -->
-            <div id="deckSidebar" class="deck-sidebar collapsed">
-                <button id="deckSidebarToggle" class="deck-sidebar-toggle">牌堆</button>
-                <div class="deck-sidebar-content">
-                    <h4>剩余牌统计</h4>
-                    <div id="deckStatsList" class="deck-stats-list"></div>
-                </div>
-            </div>
+            <div class="table-grid">
+                <div class="stage-column">
+                    <!-- 牌桌舞台 -->
+                    <section class="stage-section" aria-label="牌桌">
+                        <div class="stage">
+                            <div id="currentCardDisplay" class="current-card-display">
+                                <p class="stage-placeholder">等待房主发牌</p>
+                            </div>
+                            <div id="readySection" class="ready-section">
+                                <button id="readyBtn" class="btn btn-ready" type="button">准备</button>
+                            </div>
+                            <div id="dealCardSection" class="deal-section" style="display: none;">
+                                <button id="dealCardBtn" class="btn btn-primary btn-large" type="button">发牌给 <span id="nextPlayerName">--</span></button>
+                            </div>
+                        </div>
+                    </section>
 
-            <!-- 玩家列表 -->
-            <div class="players-section">
-                <h3>玩家列表 (<span id="playerCount">0</span>)</h3>
-                <div id="playersList" class="players-list"></div>
-            </div>
+                    <!-- 我的牌 -->
+                    <section class="panel hand-panel" aria-labelledby="handTitle">
+                        <div class="section-head">
+                            <h2 id="handTitle">我的牌</h2>
+                            <p class="section-hint">点击手牌使用 · 2、9、J、Q、K 自动使用</p>
+                        </div>
+                        <div id="myCards" class="cards-container"></div>
+                        <p id="emptyHandHint" class="empty-hint">还没有手牌。</p>
+                    </section>
 
-            <!-- 房主控制面板 -->
-            <div id="hostPanel" class="host-panel" style="display: none;">
-                <div class="control-group">
-                    <label>使用牌数：</label>
-                    <select id="numDecksSelect">
-                        <option value="1">1副牌</option>
-                        <option value="2">2副牌</option>
-                        <option value="3">3副牌</option>
-                    </select>
-                </div>
-                <button id="startGameBtn" class="btn btn-primary">开始发牌</button>
-                <button id="transferHostBtn" class="btn btn-secondary btn-small">转让房主</button>
-            </div>
-
-            <!-- 准备按钮 -->
-            <div id="readySection" class="ready-section">
-                <button id="readyBtn" class="btn btn-ready">准备</button>
-            </div>
-
-            <!-- 管理员控制面板 -->
-            <div id="adminControlPanel" class="admin-control-panel" style="display: none;">
-                <h4>管理员控制</h4>
-                <div class="card-selector">
-                    <label>指定下一张牌：</label>
-                    <select id="adminCardSelect">
-                        <option value="">系统随机</option>
-                    </select>
-                    <button id="setCardBtn" class="btn btn-small">设置</button>
-                </div>
-            </div>
-
-            <!-- 游戏区域 -->
-            <div id="gameArea" class="game-area" style="display: none;">
-                <!-- 当前发牌显示 -->
-                <div id="currentCardDisplay" class="current-card-display"></div>
-                
-                <!-- 我的牌 -->
-                <div class="my-cards-section">
-                    <h3>我的牌</h3>
-                    <div id="myCards" class="cards-container"></div>
+                    <!-- 消息日志 -->
+                    <section class="panel log-panel" aria-labelledby="logTitle">
+                        <h2 id="logTitle">游戏日志</h2>
+                        <div id="messageList" class="message-list" aria-live="polite" aria-relevant="additions"></div>
+                    </section>
                 </div>
 
-                <!-- 发牌按钮（仅房主可见） -->
-                <div id="dealCardSection" class="deal-section" style="display: none;">
-                    <button id="dealCardBtn" class="btn btn-primary btn-large">发牌给 <span id="nextPlayerName">--</span></button>
-                </div>
-            </div>
+                <div class="side-column">
+                    <!-- 玩家列表 -->
+                    <section class="panel players-panel" aria-labelledby="playersTitle">
+                        <div class="section-head">
+                            <h2 id="playersTitle">玩家列表</h2>
+                            <span id="playerCount" class="count-pill">0</span>
+                        </div>
+                        <ol id="playersList" class="players-list"></ol>
+                    </section>
 
-            <!-- 使用牌动画遮罩 -->
-            <div id="cardUseOverlay" class="card-use-overlay">
-                <div class="card-use-content">
-                    <div id="cardUsePlayer" class="card-use-player"></div>
-                    <div id="cardUseCard" class="card-use-card"></div>
-                    <div id="cardUseAction" class="card-use-action"></div>
-                </div>
-            </div>
+                    <!-- 房主控制 -->
+                    <section id="hostPanel" class="panel host-panel" style="display: none;" aria-labelledby="hostTitle">
+                        <h2 id="hostTitle">房主控制</h2>
+                        <div class="control-group">
+                            <label for="numDecksSelect">使用牌数</label>
+                            <select id="numDecksSelect">
+                                <option value="1">1 副牌</option>
+                                <option value="2">2 副牌</option>
+                                <option value="3">3 副牌</option>
+                            </select>
+                        </div>
+                        <div class="host-actions">
+                            <button id="startGameBtn" class="btn btn-primary" type="button">开始发牌</button>
+                            <button id="transferHostBtn" class="btn btn-quiet btn-small" type="button">转让房主</button>
+                        </div>
+                    </section>
 
-            <!-- 消息日志 -->
-            <div class="message-log">
-                <h4>游戏日志</h4>
-                <div id="messageList" class="message-list"></div>
+                    <!-- 管理员控制 -->
+                    <section id="adminControlPanel" class="panel admin-control-panel" style="display: none;" aria-labelledby="adminControlTitle">
+                        <h2 id="adminControlTitle">管理员控制</h2>
+                        <div class="card-selector">
+                            <label for="adminCardSelect">指定下一张牌</label>
+                            <div class="selector-row">
+                                <select id="adminCardSelect">
+                                    <option value="">系统随机</option>
+                                </select>
+                                <button id="setCardBtn" class="btn btn-secondary btn-small" type="button">设置</button>
+                            </div>
+                        </div>
+                    </section>
+                </div>
             </div>
         </div>
-    </div>
+
+        <!-- 剩余牌侧边栏（可折叠） -->
+        <aside id="deckSidebar" class="deck-sidebar collapsed" aria-label="剩余牌统计">
+            <button id="deckSidebarToggle" class="deck-sidebar-toggle" type="button" aria-expanded="false" aria-controls="deckSidebarPanel">牌堆</button>
+            <div id="deckSidebarPanel" class="deck-sidebar-content">
+                <h2>剩余牌统计</h2>
+                <div id="deckStatsList" class="deck-stats-list"></div>
+            </div>
+        </aside>
+
+        <!-- 使用牌动画遮罩 -->
+        <div id="cardUseOverlay" class="card-use-overlay" aria-hidden="true">
+            <div class="card-use-content" role="status" aria-live="polite">
+                <div id="cardUsePlayer" class="card-use-player"></div>
+                <div id="cardUseCard" class="card-use-card"></div>
+                <div id="cardUseAction" class="card-use-action"></div>
+            </div>
+        </div>
+    </main>
 
     <!-- 管理员登录弹窗 -->
-    <div id="adminModal" class="modal">
-        <div class="modal-content">
-            <h3>管理员登录</h3>
-            <input type="password" id="adminPassword" placeholder="请输入管理员密码">
+    <div id="adminModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle" aria-hidden="true">
+        <div class="modal-card">
+            <h3 id="adminModalTitle">管理员登录</h3>
+            <label class="sr-only" for="adminPassword">管理员密码</label>
+            <input type="password" id="adminPassword" placeholder="请输入管理员密码" autocomplete="off">
             <div class="modal-buttons">
-                <button id="confirmAdminBtn" class="btn btn-primary">确认</button>
-                <button id="cancelAdminBtn" class="btn btn-secondary">取消</button>
+                <button id="cancelAdminBtn" class="btn btn-secondary" type="button">取消</button>
+                <button id="confirmAdminBtn" class="btn btn-primary" type="button">确认</button>
             </div>
         </div>
     </div>
 
+    <!-- 通用选择弹窗 -->
+    <div id="choiceModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="choiceTitle" aria-hidden="true">
+        <div class="modal-card">
+            <h3 id="choiceTitle"></h3>
+            <p id="choiceDescription" class="modal-description"></p>
+            <div id="choiceOptions" class="choice-list" role="radiogroup" aria-labelledby="choiceTitle"></div>
+            <div class="modal-buttons">
+                <button id="choiceCancelBtn" class="btn btn-secondary" type="button">取消</button>
+                <button id="choiceConfirmBtn" class="btn btn-primary" type="button">确认</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast" role="alert" aria-live="assertive"></div>
+
     <script src="/socket.io/socket.io.js"></script>
-    <script src="app.js"></script>
+    <script type="module" src="/js/main.js"></script>
 </body>
 </html>
-
