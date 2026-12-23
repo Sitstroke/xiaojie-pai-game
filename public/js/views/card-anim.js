@@ -1,4 +1,5 @@
 import { $, el } from '../dom.js';
+import { createJokerImage, isJoker, jokerToneClass } from '../jokers.js';
 
 let cardFadeTimer = null;
 let overlayTimer = null;
@@ -16,13 +17,18 @@ export function showCurrentCard(card, playerName, isMe) {
         text: isMe ? '您抽到了' : `${playerName} 抽到了`,
     });
 
-    const isJoker = card.suit === 'JOKER';
-    const display = el('div', {
-        className: 'card-display',
-        text: isJoker ? card.rank : card.value,
-    });
-    if (isJoker) display.classList.add('is-joker');
-    else if (card.suit === '♥' || card.suit === '♦') display.classList.add('is-red');
+    const display = el('div', { className: 'card-display' });
+
+    if (isJoker(card)) {
+        display.classList.add('is-joker', jokerToneClass(card));
+        display.append(
+            el('span', { className: 'joker-label', text: card.rank }),
+            createJokerImage(card, 'joker-art joker-art--large'),
+        );
+    } else {
+        display.textContent = card.value;
+        if (card.suit === '♥' || card.suit === '♦') display.classList.add('is-red');
+    }
 
     container.append(info, display);
 
@@ -39,8 +45,21 @@ export function showCardUseAnimation(data) {
 
     const { playerName, card, action } = data;
     $('#cardUsePlayer').textContent = `${playerName} 使用了`;
-    $('#cardUseCard').textContent = card.suit === 'JOKER' ? card.rank : card.value;
     $('#cardUseAction').textContent = action;
+
+    const cardUseCard = $('#cardUseCard');
+    cardUseCard.classList.remove('is-joker', 'is-red', 'is-black');
+    cardUseCard.replaceChildren();
+
+    if (isJoker(card)) {
+        cardUseCard.classList.add('is-joker', jokerToneClass(card));
+        cardUseCard.append(
+            createJokerImage(card, 'card-use-joker-art'),
+            el('span', { className: 'joker-label', text: card.rank }),
+        );
+    } else {
+        cardUseCard.textContent = card.value;
+    }
 
     clearTimeout(overlayTimer);
     overlay.classList.remove('active');

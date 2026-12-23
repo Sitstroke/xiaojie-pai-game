@@ -110,6 +110,10 @@ tests/
   helpers/server.mjs       启动真实服务与测试客户端辅助
 ```
 
+## 素材来源
+
+大小王牌面的复古弄臣插画来自 [AustinGabriel/Public-Domain-and-CC0-Playing-Cards](https://github.com/AustinGabriel/Public-Domain-and-CC0-Playing-Cards)（CC0 1.0），经裁切与重新着色后存放在 `public/assets/jokers/`；详细说明见 [public/assets/jokers/CREDITS.md](public/assets/jokers/CREDITS.md)。
+
 ## 技术栈
 
 - Node.js + Express

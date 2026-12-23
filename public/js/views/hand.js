@@ -1,4 +1,5 @@
 import { $, el } from '../dom.js';
+import { createJokerImage, isJoker, jokerToneClass } from '../jokers.js';
 
 const AUTO_USE_RANKS = new Set(['2', '9', 'J', 'Q', 'K']);
 
@@ -11,7 +12,7 @@ export function renderHand(cards, { onUse }) {
     const fragment = document.createDocumentFragment();
 
     hand.forEach((card, index) => {
-        const isJoker = card.suit === 'JOKER';
+        const joker = isJoker(card);
         const isRed = card.suit === '♥' || card.suit === '♦';
         const auto = AUTO_USE_RANKS.has(card.rank);
 
@@ -19,23 +20,28 @@ export function renderHand(cards, { onUse }) {
             className: 'playing-card',
             attrs: { type: 'button' },
         });
-        cardNode.classList.add(isJoker ? 'is-joker' : isRed ? 'is-red' : 'is-black');
+
+        if (joker) {
+            cardNode.classList.add('is-joker', jokerToneClass(card));
+        } else {
+            cardNode.classList.add(isRed ? 'is-red' : 'is-black');
+        }
 
         const top = el('span', { className: 'pc-top' });
         top.append(el('span', { className: 'pc-rank', text: card.rank }));
-        if (!isJoker) top.append(el('span', { className: 'pc-suit', text: card.suit }));
+        if (!joker) top.append(el('span', { className: 'pc-suit', text: card.suit }));
+        cardNode.append(top);
 
-        const center = el('span', {
-            className: isJoker ? 'pc-center is-joker-mark' : 'pc-center',
-            text: isJoker ? '★' : card.suit,
-        });
-
-        const bottom = el('span', {
-            className: isJoker ? 'pc-bottom is-joker-word' : 'pc-bottom',
-            text: isJoker ? 'JOKER' : card.value,
-        });
-
-        cardNode.append(top, center, bottom);
+        if (joker) {
+            const artFrame = el('span', { className: 'joker-art-frame' });
+            artFrame.append(createJokerImage(card, 'joker-art'));
+            cardNode.append(artFrame);
+        } else {
+            cardNode.append(
+                el('span', { className: 'pc-center', text: card.suit }),
+                el('span', { className: 'pc-bottom', text: card.value }),
+            );
+        }
 
         if (auto) {
             cardNode.disabled = true;
